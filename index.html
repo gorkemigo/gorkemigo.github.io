@@ -17,6 +17,14 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#8fbcb4">
+<link rel="preload" href="kareler.js?v=4" as="script">
+<link rel="preload" href="site.js?v=4" as="script">
+<link rel="preload" href="font/marcellus-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="font/marcellus-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="kare/dikey/yol/000.webp" as="fetch" crossorigin media="(max-aspect-ratio:85/100)">
+<link rel="preload" href="kare/dikey/mini.bin" as="fetch" crossorigin media="(max-aspect-ratio:85/100)">
+<link rel="preload" href="kare/yatay/yol/000.webp" as="fetch" crossorigin media="not all and (max-aspect-ratio:85/100)">
+<link rel="preload" href="kare/yatay/mini.bin" as="fetch" crossorigin media="not all and (max-aspect-ratio:85/100)">
 <link rel="stylesheet" href="stil.css?v=3">
 </head>
 <body>
@@ -82,7 +90,7 @@
 
 <script>
 /* bağlantı bir dosyayı düşürürse yeniden iste; sırayla yükle */
-(function yukle(l, n) { if (!l.length) return; const s = document.createElement("script"); s.src = l[0] + (n ? "&" + n : ""); s.onload = () => yukle(l.slice(1), 0); s.onerror = () => { s.remove(); if (n < 8) setTimeout(yukle, 400 * (n + 1), l, n + 1); else document.querySelector("#bekle p").textContent = "bağlantı koptu, sayfayı yenile" }; document.body.append(s) })(["kareler.js?v=3", "site.js?v=3"], 0);
+(function yukle(l, n) { if (!l.length) return; const s = document.createElement("script"); s.src = l[0] + (n ? "&" + n : ""); s.onload = () => yukle(l.slice(1), 0); s.onerror = () => { s.remove(); if (n < 8) setTimeout(yukle, 400 * (n + 1), l, n + 1); else document.querySelector("#bekle p").textContent = "bağlantı koptu, sayfayı yenile" }; document.body.append(s) })(["kareler.js?v=4", "site.js?v=4"], 0);
 </script>
 
 </body>
