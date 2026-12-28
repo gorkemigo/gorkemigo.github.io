@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#8fbcb4">
-<link rel="stylesheet" href="stil.css?v=2">
+<link rel="stylesheet" href="stil.css?v=3">
 </head>
 <body>
 <canvas id="sahne" aria-hidden="true"></canvas>
@@ -82,7 +82,7 @@
 
 <script>
 /* bağlantı bir dosyayı düşürürse yeniden iste; sırayla yükle */
-(function yukle(l, n) { if (!l.length) return; const s = document.createElement("script"); s.src = l[0] + (n ? "&" + n : ""); s.onload = () => yukle(l.slice(1), 0); s.onerror = () => { s.remove(); if (n < 8) setTimeout(yukle, 400 * (n + 1), l, n + 1); else document.querySelector("#bekle p").textContent = "bağlantı koptu, sayfayı yenile" }; document.body.append(s) })(["kareler.js?v=2", "site.js?v=2"], 0);
+(function yukle(l, n) { if (!l.length) return; const s = document.createElement("script"); s.src = l[0] + (n ? "&" + n : ""); s.onload = () => yukle(l.slice(1), 0); s.onerror = () => { s.remove(); if (n < 8) setTimeout(yukle, 400 * (n + 1), l, n + 1); else document.querySelector("#bekle p").textContent = "bağlantı koptu, sayfayı yenile" }; document.body.append(s) })(["kareler.js?v=3", "site.js?v=3"], 0);
 </script>
 
 </body>

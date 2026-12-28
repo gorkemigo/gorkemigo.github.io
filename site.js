@@ -39,7 +39,7 @@ function puan(k) {
   return kaba * 100 + Math.min(90, Math.abs(d) * (d < 0 ? .6 : .3))
 }
 function pompala() {
-  while (ucus < 14 && sira.length) {
+  while (ucus < (mini.yol ? 14 : 3) && sira.length) {
     let e = 0, ep = 1e9; for (let i = 0; i < sira.length; i++) { const p = puan(sira[i]); if (p < ep) { ep = p; e = i } }
     const k = sira.splice(e, 1)[0]; ucus++;
     fetch(url(k.y)).then(r => { if (!r.ok) throw r.status; return r.blob() }).then(b => { k.blob = b; k.durum = 1 }).catch(() => { k.dene = (k.dene || 0) + 1; if (k.dene < 6 && kare.get(k.y) === k) setTimeout(() => { sira.unshift(k); pompala() }, 300 * 2 ** k.dene); else k.durum = -1 }).finally(() => { ucus--; pompala() })
@@ -59,6 +59,22 @@ const yad = i => `${takim}/yol/${String(i).padStart(3, "0")}.webp`, cad = i => `
 function komsu(ad, i, yon, son) {                // i'den son'a doğru ilk çözülmüş kare; yolda inmiş olanı çözdürür
   let istendi = 0; for (let j = i; yon > 0 ? j <= son : j >= son; j += yon) { const k = kare.get(ad(j)); if (!k) continue; if (k.im) { k.son = ++saat; return [k, j] } if (k.blob && istendi < 2) { coz(k); istendi++ } }
   return null
+}
+
+/* bütün yolun küçük kopyası: tek dosya, ilk o iner; keskin kare gelene dek onun yerine durur */
+let mini = {}, miniOran = 0;
+async function miniAl(t) {
+  mini = {}; miniOran = 0; let b;
+  for (let n = 0; n < 8 && !b; n++) try {
+    const r = await fetch(`kare/${t}/mini.bin`); if (!r.ok) throw r.status; const top = Object.values(KARELER[t].mini).flat().reduce((a, q) => a + q[2], 0), o = r.body.getReader(), l = []; let al = 0;
+    for (; ;) { const { done, value } = await o.read(); if (done) break; l.push(value); al += value.length; if (t === takim) miniOran = al / top } if (al !== top) throw "eksik"; b = new Blob(l)
+  } catch { await new Promise(r => setTimeout(r, 400 * (n + 1))) }
+  if (!b || t !== takim) return;
+  for (const tip in KARELER[t].mini) { const l = await Promise.all(KARELER[t].mini[tip].map(async ([no, a, n]) => ({ y: `mini/${t}/${tip}/${no}`, no, im: await createImageBitmap(b.slice(a, a + n, "image/webp")) }))); if (t !== takim) return; mini[tip] = l }
+}
+function miniCift(tip, x, alt, ust) {
+  const l = mini[tip]; if (!l) return null; let a = null, b = null; for (const k of l) { if (k.no < alt || k.no > ust) continue; if (k.no <= x) a = k; else { b = k; break } }
+  a = a || b; b = b || a; return a && [[a, a.no], [b, b.no]]
 }
 
 /* ---- webgl ---- */
@@ -162,7 +178,7 @@ function olcu() {
   W = cv.width = w; H = cv.height = h; yazan = ""; havuzKur(); const y = W / H < .85 ? "dikey" : "yatay"; if (y !== takim) takimKur(y); yerlestir()
 }
 function takimKur(y) {
-  takim = y; SET = KARELER[y]; kare.forEach(k => k.im && k.im.close()); kare.clear(); sira.length = 0; for (const a in dolu) delete dolu[a];
+  takim = y; SET = KARELER[y]; miniAl(y).then(pompala); kare.forEach(k => k.im && k.im.close()); kare.clear(); sira.length = 0; for (const a in dolu) delete dolu[a];
   for (let i = 0; i < SET.yol; i++) iste(yad(i)); for (let i = 0; i <= SET.isik; i++) iste(iad(i)); for (let i = 0; i < 5; i++) iste(fad(i)); for (let i = 0; i < SET.cati; i++) iste(cad(i))
 }
 function yerlestir() {
@@ -208,7 +224,7 @@ function dongu(ms) {
   if (S > E.son - .6 && !disari) for (let j = 0; j < 3; j++) coz(iste(cad(j), true));
   const kesim = !disari && SET.oda, alt = kesim && i > kesim ? kesim + 1 : 0, ust = kesim && i <= kesim ? kesim : n - 1;
   let p0 = komsu(ad, i, -1, alt), p1 = komsu(ad, Math.min(i + 1, ust), 1, ust), am = 0;
-  if (!p0 && !p1 && disari) p0 = komsu(yad, SET.yol - 1, -1, SET.oda + 1);
+  if (!p0 || (!p1 && x > p0[1]) || (p1 && p1[1] - p0[1] > 8)) { const m = miniCift(disari ? "cati" : "yol", x, alt, ust); if (m) [p0, p1] = m }
   if (p0 || p1) { p0 = p0 || p1; p1 = p1 || p0; const a = p0[0], b = p1[0]; if (dolu.A1 === a.y || dolu.A === b.y) { [T.A, T.A1] = [T.A1, T.A];[dolu.A, dolu.A1] = [dolu.A1, dolu.A] } koy("A", a); koy("A1", b); am = p1[1] > p0[1] ? kis((x - p0[1]) / (p1[1] - p0[1])) : 0 }
   /* odadaki güneş: el değmezse kaydırmayla ilerler */
   const od = kis((S - E.oda) / (E.cik - E.oda)); if (!odada) elle = false; if (!elle) isikH = .35 + yum(.05, .75, od) * .65; else if (od > .74) isikH = Math.max(isikH, yum(.74, .9, od));
@@ -272,5 +288,5 @@ document.querySelector("#yol").style.height = (E.cati + 1.9) * 100 + "lvh";
 /* ---- başla ---- */
 addEventListener("resize", yerlestir);
 Promise.all([document.fonts.load("100px Marcellus", "Görkem Özçelik ğışİ"), document.fonts.load("20px Garamond", "ığşç")]).catch(() => { }).then(() => {
-  olcu(); const ilk = () => { const h = [...kare.values()].filter(k => k.blob && k.tip === "yol" && (k.no < 9 || k.no % 8 === 0)).length, gerek = 8 + Math.ceil(SET.yol / 8) - 1; kok.style.setProperty("--p", kis(h / gerek)); const k = kare.get(yad(0)); if (k.durum === 1) coz(k); if (h >= gerek && k.im) { document.body.classList.add("hazir"); requestAnimationFrame(dongu); setTimeout(() => damla(.5, .5, .06, .7), 500) } else setTimeout(ilk, 60) }; ilk()
+  olcu(); const ilk = () => { const k = kare.get(yad(0)); if (k.durum === 1) coz(k); kok.style.setProperty("--p", mini.cati ? 1 : miniOran * .95); if (mini.cati && k.im) { document.body.classList.add("hazir"); requestAnimationFrame(dongu); setTimeout(() => damla(.5, .5, .06, .7), 500) } else setTimeout(ilk, 60) }; ilk()
 });
