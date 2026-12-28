@@ -1,0 +1,1 @@
+const KARELER={"yatay": {"oda": 251, "cati": 80, "yol": 319, "isik": 25, "en": 1600, "boy": 900}, "dikey": {"oda": 204, "cati": 80, "yol": 259, "isik": 25, "en": 721, "boy": 1442}};if(!KARELER.dikey)KARELER.dikey=KARELER.yatay;

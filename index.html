@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Görkem Özçelik</title>
+<meta name="description" content="Suyun altında bir oda. Görkem Özçelik'in mimarlık sitesi.">
+<link rel="icon" href="simge.png">
+<link rel="apple-touch-icon" href="simge.png">
+<link rel="canonical" href="https://gorkemigo.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gorkemigo.github.io/">
+<meta property="og:title" content="Görkem Özçelik">
+<meta property="og:description" content="Suyun altında bir oda. Aşağı gel.">
+<meta property="og:image" content="https://gorkemigo.github.io/onizleme.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#8fbcb4">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<canvas id="sahne" aria-hidden="true"></canvas>
+
+<div id="golge" aria-hidden="true"></div>
+
+<div id="bekle" role="status"><p>su duruluyor</p><i></i></div>
+
+<header id="ust">
+  <a href="#su" id="ad">Görkem Özçelik</a>
+  <button id="ses" data-cal type="button" aria-pressed="false">müziği aç</button>
+</header>
+
+<main id="yol">
+  <section id="su" class="durak" data-a="-1" data-b=".045">
+    <h1 class="gizli">Görkem Özçelik, mimarlık öğrencisi</h1>
+    <p class="soz">Suyu boz. Sonra aşağı gel.</p>
+  </section>
+
+  <section id="avlu" class="durak" data-a=".325" data-b=".425">
+    <h2 class="gizli">Dağınık bir zihin</h2>
+    <p class="soz">Doğru yerden bakınca okunuyor. Bir adım at, yine dağılıyor.</p>
+  </section>
+
+  <section id="esik" class="durak" data-a=".50" data-b=".64">
+    <h2>Kapı açık</h2>
+    <p class="soz">On basamak. Aşağıda kimse acele etmiyor.</p>
+  </section>
+
+  <section id="oda" class="durak" data-oda="1">
+    <h2>Toplamadım</h2>
+    <p class="soz"><span class="fare">İmleci gezdir, gün geçsin.</span><span class="parmak">Parmağını yana kaydır, gün geçsin.</span> Bir şeylere dokun, bozulmaz.</p>
+  </section>
+
+  <section id="gok" class="durak" data-a=".965" data-b="2">
+    <p class="soz">Yukarıda oturuyorlar. Benden haberleri yok.</p>
+  </section>
+
+  <section id="cati" class="durak" data-cati="1">
+    <h2>Aşağıda biri hâlâ uyanık</h2>
+    <p class="soz bag"><span>O benim.</span><a href="https://www.linkedin.com/in/görkem-özçelik-716825222" rel="noopener" target="_blank">LinkedIn'den yaz</a><a href="#su">Yeniden in</a></p>
+  </section>
+</main>
+
+<nav id="esyalar" aria-label="Odadaki eşyalar">
+  <button type="button" data-k="hakkimda">Ben<small>hakkımda</small></button>
+  <button type="button" data-k="projeler">Yerdekiler<small>projeler</small></button>
+  <button type="button" data-k="cizimler">Duvar<small>çizimler</small></button>
+  <button type="button" data-k="kup">Küp<small>Yıldızlı Gece</small></button>
+  <button type="button" data-k="muzik">Setup<small>müzik</small></button>
+</nav>
+
+<div id="gun" aria-hidden="true">
+  <svg viewBox="0 0 120 44"><path d="M8 40A52 36 0 0 1 112 40"/><circle id="gunes" r="4.5" cx="8" cy="40"/></svg>
+  <span id="vakit">sabah</span>
+</div>
+
+<dialog id="not">
+  <article></article>
+  <button type="button" id="kapat">Odaya dön</button>
+</dialog>
+
+<script>
+/* bağlantı bir dosyayı düşürürse yeniden iste; sırayla yükle */
+(function yukle(l, n) { if (!l.length) return; const s = document.createElement("script"); s.src = l[0] + (n ? "?" + n : ""); s.onload = () => yukle(l.slice(1), 0); s.onerror = () => { s.remove(); if (n < 8) setTimeout(yukle, 400 * (n + 1), l, n + 1); else document.querySelector("#bekle p").textContent = "bağlantı koptu, sayfayı yenile" }; document.body.append(s) })(["kareler.js", "site.js"], 0);
+</script>
+
+</body>
+</html>
