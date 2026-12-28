@@ -28,11 +28,20 @@ function url(y) { return (window.KARE_VERI && KARE_VERI[y]) || "kare/" + y }
 function iste(y, once) {
   let k = kare.get(y); if (k) return k;
   k = { y, im: null, blob: null, durum: 0, son: 0 }; kare.set(y, k);
-  once ? sira.unshift(k) : sira.push(k); pompala(); return k
+  const q = /\/(\w+)\/(\w+)\./.exec(y); k.tip = q[1]; k.no = +q[2] || 0; sira.push(k); pompala(); return k
+}
+const yer = { tip: "yol", i: 0, yon: 1 };
+function puan(k) {
+  const kaba = k.no % 8 === 0 ? 0 : k.no % 4 === 0 ? 1 : k.no % 2 === 0 ? 2 : 3;
+  if (k.tip === "isik" || k.tip === "canli") return S > 2.5 ? 20 : 260;
+  if (k.tip !== yer.tip) return (k.tip === "cati" && S > E.oda ? 60 : 330) + kaba * 100;
+  const d = (k.no - yer.i) * yer.yon; if (d >= -1 && d <= 10) return 25 + d;
+  return kaba * 100 + Math.min(90, Math.abs(d) * (d < 0 ? .6 : .3))
 }
 function pompala() {
-  while (ucus < 6 && sira.length) {
-    const k = sira.shift(); ucus++;
+  while (ucus < 14 && sira.length) {
+    let e = 0, ep = 1e9; for (let i = 0; i < sira.length; i++) { const p = puan(sira[i]); if (p < ep) { ep = p; e = i } }
+    const k = sira.splice(e, 1)[0]; ucus++;
     fetch(url(k.y)).then(r => { if (!r.ok) throw r.status; return r.blob() }).then(b => { k.blob = b; k.durum = 1 }).catch(() => { k.dene = (k.dene || 0) + 1; if (k.dene < 6 && kare.get(k.y) === k) setTimeout(() => { sira.unshift(k); pompala() }, 300 * 2 ** k.dene); else k.durum = -1 }).finally(() => { ucus--; pompala() })
   }
 }
@@ -47,8 +56,8 @@ function buda() {
 }
 const fad = i => `${takim}/canli/${i}.webp`;
 const yad = i => `${takim}/yol/${String(i).padStart(3, "0")}.webp`, cad = i => `${takim}/cati/${String(i).padStart(3, "0")}.webp`, iad = i => `${takim}/isik/${i === SET.isik ? "gece" : String(i).padStart(2, "0")}.webp`;
-function yakin(ad, i, n) {                       // istenen kare yoksa çözülmüş en yakın kare
-  for (let d = 0; d < n; d++) for (const j of [i - d, i + d]) { if (j < 0 || j >= n) continue; const k = kare.get(ad(j)); if (k && k.im) { k.son = ++saat; return k } }
+function komsu(ad, i, yon, son) {                // i'den son'a doğru ilk çözülmüş kare; yolda inmiş olanı çözdürür
+  let istendi = 0; for (let j = i; yon > 0 ? j <= son : j >= son; j += yon) { const k = kare.get(ad(j)); if (!k) continue; if (k.im) { k.son = ++saat; return [k, j] } if (k.blob && istendi < 2) { coz(k); istendi++ } }
   return null
 }
 
@@ -137,7 +146,7 @@ function yaziYaz(ne) {
 /* ekran boyu cinsinden: açılışta bekle, in, odada kal, yukarı bak, bekle */
 const E = { bas: .2, oda: 5.0, cik: 7.2, son: 9.0, dal: 9.7, cati: 12.4 };
 let hedefS = 0, S = 0, isik = .35, isikH = .35, elle = false, sonEl = 0;
-function yolU(s) { const n = SET.yol - 1, a = SET.oda / n, b = (SET.oda + 1) / n; return s < E.bas ? 0 : s < E.oda ? a * (s - E.bas) / (E.oda - E.bas) : s < E.cik ? a : kis(b + (1 - b) * (s - E.cik) / (E.son - E.cik)) }
+function yolU(s) { const n = SET.yol - 1, a = SET.oda / n, b = (SET.oda + 1) / n; return s < E.bas ? 0 : s < E.oda ? a * (s - E.bas) / (E.oda - E.bas) : s < E.cik ? (s < (E.oda + E.cik) / 2 ? a : b) : kis(b + (1 - b) * (s - E.cik) / (E.son - E.cik)) }
 const olay = [];
 function damla(x, y, r, g) { if (olay.length < 24) olay.push([x, 1 - y, r, g]) }
 let fx = -1, fy = -1;
@@ -147,14 +156,14 @@ addEventListener("pointermove", e => {
 }, { passive: true });
 addEventListener("pointerdown", e => damla(e.clientX / innerWidth, e.clientY / innerHeight, .04, .42), { passive: true });
 
+let olcek = 1, agir = 0;
 function olcu() {
-  const d = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w === W && h === H) return;
+  const d = Math.min(devicePixelRatio || 1, 1.5) * olcek, w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (w === W && h === H) return;
   W = cv.width = w; H = cv.height = h; yazan = ""; havuzKur(); const y = W / H < .85 ? "dikey" : "yatay"; if (y !== takim) takimKur(y); yerlestir()
 }
 function takimKur(y) {
   takim = y; SET = KARELER[y]; kare.forEach(k => k.im && k.im.close()); kare.clear(); sira.length = 0; for (const a in dolu) delete dolu[a];
-  const s = new Set(); for (let i = 0; i < 6; i++) s.add(i); for (const a of [16, 8, 4]) for (let i = 0; i < SET.yol; i += a) s.add(i);
-  const l = [...s]; l.slice(0, 26).forEach(i => iste(yad(i))); for (let i = 0; i <= SET.isik; i++) iste(iad(i)); for (let i = 0; i < 5; i++) iste(fad(i)); l.slice(26).forEach(i => iste(yad(i))); for (const a of [8, 2, 1]) { for (let i = 0; i < SET.cati; i += a) iste(cad(i)); if (a < 8) for (let i = 0; i < SET.yol; i += a) iste(yad(i)) }
+  for (let i = 0; i < SET.yol; i++) iste(yad(i)); for (let i = 0; i <= SET.isik; i++) iste(iad(i)); for (let i = 0; i < 5; i++) iste(fad(i)); for (let i = 0; i < SET.cati; i++) iste(cad(i))
 }
 function yerlestir() {
   if (!takim) return; const e = innerWidth / cv.clientHeight, k = SET.en / SET.boy, sx = e > k ? 1 : e / k, sy = e > k ? k / e : 1;
@@ -188,16 +197,19 @@ function dinle(dt) {
 }
 
 /* ---- döngü ---- */
-let onceki = 0, sonrakiDamla = 1.2, hi = 0;
+const DURUM = {}; let onceki = 0, sonrakiDamla = 1.2, hi = 0;
 const rs = () => Math.random();
 function dongu(ms) {
-  requestAnimationFrame(dongu); olcu(); const t = ms / 1000, dt = Math.min(.05, t - onceki); onceki = t;
-  hedefS = scrollY / innerHeight; S += (hedefS - S) * (sakin ? 1 : 1 - Math.exp(-dt * 9)); if (Math.abs(hedefS - S) < .0004) S = hedefS;
+  requestAnimationFrame(dongu); olcu(); const t = ms / 1000, dt = Math.min(.05, t - onceki); agir = kis(agir + (t - onceki > .024 ? 1 : -.6), 0, 60); if (agir >= 45 && olcek > .6) { olcek *= .8; agir = 0 } onceki = t;
+  hedefS = scrollY / cv.clientHeight; S += (hedefS - S) * (sakin ? 1 : 1 - Math.exp(-dt * 9)); if (Math.abs(hedefS - S) < .0004) S = hedefS;
   const u = yolU(S), odada = S > E.oda - .12 && S < E.cik + .02, disari = S > E.dal, c = kis((S - E.dal) / (E.cati - E.dal)), ad = disari ? cad : yad, n = disari ? SET.cati : SET.yol, x = (disari ? c : u) * (n - 1), i = Math.floor(x + 1e-6);
+  yer.tip = disari ? "cati" : "yol"; yer.i = i; yer.yon = hedefS >= S ? 1 : -1;
   const ileri = 7 + Math.min(12, Math.round(Math.abs(hedefS - S) * 40)); for (let d = -3; d <= ileri; d++) { const j = i + (hedefS >= S ? d : -d); if (j >= 0 && j < n) coz(iste(ad(j), true)) }
   if (S > E.son - .6 && !disari) for (let j = 0; j < 3; j++) coz(iste(cad(j), true));
-  const ka = kare.get(ad(i)), kb = kare.get(ad(Math.min(i + 1, n - 1))); let am = 0;
-  if (ka && kb && ka.im && kb.im) { if (dolu.A1 === ka.y || dolu.A === kb.y) { [T.A, T.A1] = [T.A1, T.A];[dolu.A, dolu.A1] = [dolu.A1, dolu.A] } koy("A", ka); koy("A1", kb); am = kis(x - i); ka.son = kb.son = ++saat } else koy("A", yakin(ad, Math.round(x), n));
+  const kesim = !disari && SET.oda, alt = kesim && i > kesim ? kesim + 1 : 0, ust = kesim && i <= kesim ? kesim : n - 1;
+  let p0 = komsu(ad, i, -1, alt), p1 = komsu(ad, Math.min(i + 1, ust), 1, ust), am = 0;
+  if (!p0 && !p1 && disari) p0 = komsu(yad, SET.yol - 1, -1, SET.oda + 1);
+  if (p0 || p1) { p0 = p0 || p1; p1 = p1 || p0; const a = p0[0], b = p1[0]; if (dolu.A1 === a.y || dolu.A === b.y) { [T.A, T.A1] = [T.A1, T.A];[dolu.A, dolu.A1] = [dolu.A1, dolu.A] } koy("A", a); koy("A1", b); am = p1[1] > p0[1] ? kis((x - p0[1]) / (p1[1] - p0[1])) : 0 }
   /* odadaki güneş: el değmezse kaydırmayla ilerler */
   const od = kis((S - E.oda) / (E.cik - E.oda)); if (!odada) elle = false; if (!elle) isikH = .35 + yum(.05, .75, od) * .65; else if (od > .74) isikH = Math.max(isikH, yum(.74, .9, od));
   isik += (isikH - isik) * (1 - Math.exp(-dt * 5)); let bw = 0, bm = 0;
@@ -227,7 +239,7 @@ function dongu(ms) {
   gl.uniform2f(PC.u.ek, W, H); gl.uniform2f(PC.u.kare, ...boy); gl.uniform2f(PC.u.hp, 1 / hw, 1 / hh); gl.drawArrays(gl.TRIANGLES, 0, 3);
   arayuz(u, odada, disari, c);
   if (suz) suz.frequency.setTargetAtTime(disari ? 700 + 13000 * c * c : odada ? 9000 : u > .8 ? 700 : 14000 * Math.pow(.05, yum(.3, .62, u)) + 8000 * yum(.68, .78, u), ac.currentTime, .15);
-  window.__d = { u, S, isik, bw, i, a: dolu.A, cozulmus: [...kare.values()].filter(k => k.im).length, inen: [...kare.values()].filter(k => k.blob).length }
+  window.__d = DURUM; DURUM.S = S; DURUM.x = x; DURUM.g = p0 ? p0[1] + am * (p1[1] - p0[1]) : -1; DURUM.ara = p0 ? p1[1] - p0[1] : -1; DURUM.isik = isik; DURUM.bw = bw
 }
 
 /* çatı karesinin kamerası: ışık halkaları yere bu bakışla düşer */
@@ -255,10 +267,10 @@ function kupKur() {
   (function f() { if (!c.isConnected && im.complete && k) return; if (tut === null) { k += hz; hz += ((sakin ? 0 : .16) - hz) * .03 } ciz(); requestAnimationFrame(f) })(); return c
 }
 document.querySelectorAll('a[href="#su"]').forEach(a => a.onclick = e => { e.preventDefault(); S = Math.min(S, 1.2); scrollTo(0, 0) });
-document.querySelector("#yol").style.height = (E.cati + 1.9) * 100 + "vh";
+document.querySelector("#yol").style.height = (E.cati + 1.9) * 100 + "lvh";
 
 /* ---- başla ---- */
 addEventListener("resize", yerlestir);
 Promise.all([document.fonts.load("100px Marcellus", "Görkem Özçelik ğışİ"), document.fonts.load("20px Garamond", "ığşç")]).catch(() => { }).then(() => {
-  olcu(); const ilk = () => { const h = [...kare.values()].filter(k => k.blob).length; kok.style.setProperty("--p", kis(h / 22)); const k = kare.get(yad(0)); if (k.durum === 1) coz(k); if (h >= 22 && k.im) { document.body.classList.add("hazir"); requestAnimationFrame(dongu); setTimeout(() => damla(.5, .5, .06, .7), 500) } else setTimeout(ilk, 60) }; ilk()
+  olcu(); const ilk = () => { const h = [...kare.values()].filter(k => k.blob && k.tip === "yol" && (k.no < 9 || k.no % 8 === 0)).length, gerek = 8 + Math.ceil(SET.yol / 8) - 1; kok.style.setProperty("--p", kis(h / gerek)); const k = kare.get(yad(0)); if (k.durum === 1) coz(k); if (h >= gerek && k.im) { document.body.classList.add("hazir"); requestAnimationFrame(dongu); setTimeout(() => damla(.5, .5, .06, .7), 500) } else setTimeout(ilk, 60) }; ilk()
 });
